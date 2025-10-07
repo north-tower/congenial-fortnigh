@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, Eye, Star, ShoppingBag, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/contexts/CartContext";
+import { useToast } from "@/hooks/use-toast";
 
 interface Product {
   id: string;
@@ -24,6 +26,8 @@ interface ModernProductCardProps {
 const ModernProductCard = ({ product }: ModernProductCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const { addItem } = useCart();
+  const { toast } = useToast();
 
   return (
     <Link to={`/product/${product.id}`} className="block">
@@ -93,7 +97,22 @@ const ModernProductCard = ({ product }: ModernProductCardProps) => {
         }`}>
           <Button 
             className="btn-gold w-full text-sm py-3 shimmer"
-            onClick={(e) => e.preventDefault()}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addItem({
+                id: product.id,
+                name: product.name,
+                brand: product.brand,
+                price: product.price,
+                image: product.image,
+                notes: product.notes,
+              });
+              toast({
+                title: "Added to Cart",
+                description: `${product.name} has been added to your cart.`,
+              });
+            }}
           >
             <ShoppingBag className="h-4 w-4 mr-2" />
             Quick Add
@@ -170,11 +189,27 @@ const ModernProductCard = ({ product }: ModernProductCardProps) => {
             variant="ghost"
             size="icon"
             className="magnetic-btn text-luxury-charcoal hover:text-luxury-rose-gold hover:bg-luxury-rose-gold/10 rounded-full transition-all duration-300"
-            onClick={(e) => e.preventDefault()}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addItem({
+                id: product.id,
+                name: product.name,
+                brand: product.brand,
+                price: product.price,
+                image: product.image,
+                notes: product.notes,
+              });
+              toast({
+                title: "Added to Cart",
+                description: `${product.name} has been added to your cart.`,
+              });
+            }}
           >
             <ShoppingBag className="h-5 w-5" />
           </Button>
         </div>
+      </div>
       </div>
     </Link>
   );

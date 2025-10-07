@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import { Search, ShoppingBag, Menu, X, Heart, User, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/contexts/CartContext";
+import { Link } from "react-router-dom";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { state, toggleCart } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -35,19 +38,19 @@ const Header = () => {
           isScrolled ? 'h-16' : 'h-20'
         }`}>
           {/* Logo */}
-          <div className="flex items-center group">
+          <Link to="/" className="flex items-center group">
             <Sparkles className="h-6 w-6 text-luxury-rose-gold mr-2 animate-pulse-glow" />
             <h1 className="text-2xl font-luxury font-medium text-accent tracking-wide group-hover:text-luxury-rose-gold transition-colors duration-300">
-              Essence Royale
+              LUXE SCENTS BY MERCY
             </h1>
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-8">
             {navItems.map((item, index) => (
-              <a
+              <Link
                 key={item.name}
-                href={item.href}
+                to={item.href}
                 className="nav-item text-sm font-modern font-medium text-foreground hover:text-luxury-rose-gold transition-all duration-300 relative group"
                 style={{ 
                   animationDelay: `${index * 0.1}s`,
@@ -55,7 +58,7 @@ const Header = () => {
                 }}
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -85,12 +88,15 @@ const Header = () => {
             <Button 
               variant="ghost" 
               size="icon" 
+              onClick={toggleCart}
               className="magnetic-btn text-foreground hover:text-luxury-rose-gold hover:bg-luxury-rose-gold/10 rounded-full relative transition-all duration-300"
             >
               <ShoppingBag className="h-5 w-5" />
-              <span className="luxury-badge -top-2 -right-2 h-6 w-6 text-xs animate-bounce-in">
-                0
-              </span>
+              {state.totalItems > 0 && (
+                <span className="luxury-badge -top-2 -right-2 h-6 w-6 text-xs animate-bounce-in">
+                  {state.totalItems}
+                </span>
+              )}
             </Button>
           </div>
 
@@ -110,9 +116,9 @@ const Header = () => {
           <div className="lg:hidden absolute top-full left-0 right-0 glass-card border-b border-luxury-rose-gold/20 shadow-luxury animate-slide-up">
             <nav className="px-6 py-6 space-y-4">
               {navItems.map((item, index) => (
-                <a
+                <Link
                   key={item.name}
-                  href={item.href}
+                  to={item.href}
                   className="block text-sm font-modern font-medium text-foreground hover:text-luxury-rose-gold transition-all duration-300 py-2 px-4 rounded-lg hover:bg-luxury-rose-gold/10"
                   onClick={() => setIsMenuOpen(false)}
                   style={{ 
@@ -121,7 +127,7 @@ const Header = () => {
                   }}
                 >
                   {item.name}
-                </a>
+                </Link>
               ))}
               <div className="flex items-center space-x-4 pt-4 border-t border-luxury-rose-gold/20">
                 <Button variant="ghost" size="icon" className="hover:bg-luxury-rose-gold/10 rounded-full">
@@ -133,11 +139,18 @@ const Header = () => {
                 <Button variant="ghost" size="icon" className="hover:bg-luxury-rose-gold/10 rounded-full">
                   <User className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="relative hover:bg-luxury-rose-gold/10 rounded-full">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={toggleCart}
+                  className="relative hover:bg-luxury-rose-gold/10 rounded-full"
+                >
                   <ShoppingBag className="h-5 w-5" />
-                  <span className="luxury-badge -top-2 -right-2 h-6 w-6 text-xs">
-                    0
-                  </span>
+                  {state.totalItems > 0 && (
+                    <span className="luxury-badge -top-2 -right-2 h-6 w-6 text-xs">
+                      {state.totalItems}
+                    </span>
+                  )}
                 </Button>
               </div>
             </nav>

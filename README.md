@@ -1,73 +1,214 @@
-# Welcome to your Lovable project
+# LUXE SCENTS BY MERCY
 
-## Project info
+A premium luxury fragrance e-commerce website showcasing exclusive artisanal perfumes by Mercy. Built with modern web technologies and integrated with Strapi CMS for content management.
 
-**URL**: https://lovable.dev/projects/bea40241-2f71-45f3-bc98-081aac4f17b6
+## 🌟 Features
 
-## How can I edit this code?
+### **E-commerce Functionality**
+- **Product Catalog**: Browse luxury fragrances with detailed product pages
+- **Shopping Cart**: Full cart functionality with persistent storage
+- **Checkout Process**: Multi-step checkout with order management
+- **Product Filtering**: Advanced filtering by category, brand, price, and notes
+- **Search Functionality**: Real-time product search
+- **Responsive Design**: Mobile-first design for all devices
 
-There are several ways of editing your application.
+### **Content Management**
+- **Strapi CMS Integration**: Headless CMS for managing all content
+- **Dynamic Product Data**: Products, categories, and brands managed via CMS
+- **Hero Carousel**: Dynamic hero section with slides and stats
+- **Order Management**: Orders posted directly to Strapi
+- **Media Management**: Image galleries and product photos
 
-**Use Lovable**
+### **SEO & Performance**
+- **Advanced SEO**: Meta tags, structured data, and social media optimization
+- **Dynamic Meta Tags**: Page-specific SEO for all routes
+- **Sitemap Generation**: XML sitemap for search engines
+- **Performance Optimized**: Fast loading with modern build tools
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/bea40241-2f71-45f3-bc98-081aac4f17b6) and start prompting.
+### **User Experience**
+- **Luxury Design**: Premium aesthetic with glass morphism effects
+- **Smooth Animations**: Elegant transitions and micro-interactions
+- **Accessibility**: WCAG compliant design patterns
+- **Toast Notifications**: User feedback for actions
+- **Loading States**: Skeleton loaders and progress indicators
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🚀 Tech Stack
 
-**Use your preferred IDE**
+### **Frontend**
+- **React 18** - Modern React with hooks and functional components
+- **TypeScript** - Type-safe development
+- **Vite** - Fast build tool and development server
+- **Tailwind CSS** - Utility-first CSS framework
+- **Shadcn/ui** - Modern component library
+- **React Router** - Client-side routing
+- **React Query** - Data fetching and caching
+- **React Helmet Async** - SEO management
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### **Backend & CMS**
+- **Strapi** - Headless CMS for content management
+- **REST API** - Custom API endpoints
+- **Media Management** - Image upload and optimization
+- **User Management** - Authentication and permissions
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### **Development Tools**
+- **ESLint** - Code linting and formatting
+- **Prettier** - Code formatting
+- **TypeScript** - Static type checking
+- **Vite** - Development and build tooling
 
-Follow these steps:
+## 📦 Installation
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Prerequisites
+- Node.js 18+ 
+- npm or yarn
+- Strapi CMS instance
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Setup Instructions
 
-# Step 3: Install the necessary dependencies.
-npm i
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-username/lux-scents-by-mercy.git
+   cd lux-scents-by-mercy
+   ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Environment Configuration**
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Update `.env` with your Strapi configuration:
+   ```env
+   VITE_STRAPI_URL=https://your-strapi-instance.com
+   VITE_STRAPI_TOKEN=your-api-token
+   ```
+
+4. **Start development server**
+   ```bash
+   npm run dev
+   ```
+
+5. **Build for production**
+   ```bash
+   npm run build
+   ```
+
+## 🏗️ Project Structure
+
+```
+src/
+├── components/          # Reusable UI components
+│   ├── ui/             # Shadcn/ui components
+│   ├── Header.tsx      # Navigation header
+│   ├── Footer.tsx      # Site footer
+│   ├── Hero.tsx        # Hero carousel
+│   └── SEO.tsx         # SEO component
+├── pages/              # Page components
+│   ├── Index.tsx       # Home page
+│   ├── ProductDetail.tsx # Product detail page
+│   ├── ForHer.tsx      # Women's fragrances
+│   ├── ForHim.tsx      # Men's fragrances
+│   ├── Collections.tsx # Collections page
+│   ├── About.tsx       # About page
+│   ├── Contact.tsx     # Contact page
+│   └── Checkout.tsx    # Checkout process
+├── hooks/              # Custom React hooks
+│   ├── useStrapi.ts    # Strapi API hooks
+│   ├── useHero.ts      # Hero data hooks
+│   └── use-toast.ts    # Toast notifications
+├── contexts/           # React contexts
+│   └── CartContext.tsx # Shopping cart state
+├── lib/                # Utility libraries
+│   ├── api.ts          # Strapi API client
+│   └── richText.ts     # Rich text rendering
+└── data/               # Static data
+    └── products.ts     # Fallback product data
 ```
 
-**Edit a file directly in GitHub**
+## 🎨 Design System
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### **Color Palette**
+- **Primary**: Luxury Rose Gold (`#B8860B`)
+- **Secondary**: Luxury Gold (`#FFD700`)
+- **Accent**: Deep Charcoal (`#2C2C2C`)
+- **Background**: Cream (`#FDFDFD`)
 
-**Use GitHub Codespaces**
+### **Typography**
+- **Headings**: Cormorant Garamond (luxury serif)
+- **Body**: Inter (modern sans-serif)
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### **Components**
+- **Glass Cards**: Frosted glass effect with backdrop blur
+- **Gradient Buttons**: Gold gradient with shimmer effects
+- **Floating Elements**: Subtle animations and hover effects
 
-## What technologies are used for this project?
+## 📱 Pages & Routes
 
-This project is built with:
+- **Home** (`/`) - Hero carousel, featured products, collections
+- **For Her** (`/for-her`) - Women's fragrance collection
+- **For Him** (`/for-him`) - Men's fragrance collection
+- **Collections** (`/collections`) - Fragrance collections overview
+- **Product Detail** (`/product/:id`) - Individual product pages
+- **About** (`/about`) - Brand story and values
+- **Contact** (`/contact`) - Contact form and information
+- **Checkout** (`/checkout`) - Multi-step checkout process
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## 🔧 Configuration
 
-## How can I deploy this project?
+### **Strapi Setup**
+1. Create content types for Products, Categories, Brands, Orders
+2. Configure API permissions for Public and Authenticated roles
+3. Set up media upload for product images and galleries
+4. Configure webhooks for real-time updates
 
-Simply open [Lovable](https://lovable.dev/projects/bea40241-2f71-45f3-bc98-081aac4f17b6) and click on Share -> Publish.
+### **SEO Configuration**
+- Meta tags are managed through the SEO component
+- Structured data for products and organization
+- Sitemap generation for search engines
+- Robots.txt configuration
 
-## Can I connect a custom domain to my Lovable project?
+## 🚀 Deployment
 
-Yes, you can!
+### **Vercel (Recommended)**
+1. Connect your GitHub repository
+2. Set environment variables
+3. Deploy automatically on push
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+### **Netlify**
+1. Connect repository
+2. Set build command: `npm run build`
+3. Set publish directory: `dist`
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### **Manual Deployment**
+1. Build the project: `npm run build`
+2. Upload `dist` folder to your web server
+3. Configure server for SPA routing
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👤 About
+
+**LUXE SCENTS BY MERCY** is a premium luxury fragrance brand founded by Mercy in 2020. We specialize in creating exclusive, artisanal perfumes that tell unique stories and evoke powerful emotions.
+
+### **Contact**
+- **Email**: hello@luxescentsbymercy.com
+- **Phone**: +1 (555) 123-4567
+- **Studio**: 123 Luxury Lane, Fragrance District, New York, NY 10001
+
+---
+
+Built with ❤️ by the LUXE SCENTS BY MERCY team

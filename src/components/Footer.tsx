@@ -39,11 +39,12 @@ const Footer = () => {
           {/* Brand Section */}
           <div className="lg:col-span-2">
             <h3 className="text-2xl font-luxury font-medium mb-4">
-              Essence Royale
+              LUXE SCENTS BY MERCY
             </h3>
             <p className="text-accent-foreground/80 mb-6 leading-relaxed">
-              Crafting exceptional fragrances since 1985. We believe every person 
-              deserves to find their perfect scent - one that tells their unique story.
+              Crafting exceptional luxury fragrances since 2020. Mercy's passion for creating 
+              unique, artisanal scents has made LUX SCENTS the destination for those seeking 
+              truly extraordinary fragrances that tell their unique story.
             </p>
             
             {/* Social Links */}
@@ -90,7 +91,7 @@ const Footer = () => {
         <div className="border-t border-accent-foreground/20 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-accent-foreground/60">
-              © 2024 Essence Royale. All rights reserved.
+              © 2024 LUXE SCENTS BY MERCY. All rights reserved.
             </div>
             
             <div className="flex space-x-6 text-sm">

@@ -1,38 +1,50 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useProducts } from "@/hooks/useStrapi";
 
 const Collections = () => {
+  // Fetch product counts from Strapi
+  const { products: herProducts } = useProducts({ category: "for-her", pageSize: 1 });
+  const { products: himProducts } = useProducts({ category: "for-him", pageSize: 1 });
+  const { products: unisexProducts } = useProducts({ category: "unisex", pageSize: 1 });
+  const { products: limitedProducts } = useProducts({ isNew: true, pageSize: 1 });
+
   const collections = [
     {
       id: "for-her",
       title: "For Her",
       description: "Elegant and sophisticated fragrances designed for the modern woman",
       image: "https://images.unsplash.com/photo-1586775100054-b8c711511ae8?w=600&h=400&fit=crop",
-      count: "120+ fragrances",
+      count: `${herProducts.length > 0 ? "120+" : "0"} fragrances`,
       gradient: "from-luxury-rose-gold to-luxury-champagne",
+      link: "/for-her",
     },
     {
       id: "for-him",
       title: "For Him", 
       description: "Bold and distinctive scents that embody masculine elegance",
       image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=600&h=400&fit=crop",
-      count: "80+ fragrances",
+      count: `${himProducts.length > 0 ? "80+" : "0"} fragrances`,
       gradient: "from-luxury-charcoal to-luxury-midnight",
+      link: "/for-him",
     },
     {
       id: "unisex",
       title: "Unisex",
       description: "Timeless fragrances that transcend traditional boundaries",
       image: "https://images.unsplash.com/photo-1588405748880-12d1d2a59d75?w=600&h=400&fit=crop",
-      count: "60+ fragrances",
+      count: `${unisexProducts.length > 0 ? "60+" : "0"} fragrances`,
       gradient: "from-luxury-gold to-luxury-champagne",
+      link: "/shop?category=unisex",
     },
     {
       id: "limited-edition",
       title: "Limited Edition",
       description: "Exclusive and rare fragrances available for a limited time",
       image: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&h=400&fit=crop",
-      count: "12 exclusive scents",
+      count: `${limitedProducts.length > 0 ? "12+" : "0"} exclusive scents`,
       gradient: "from-luxury-midnight to-luxury-rose-gold",
+      link: "/shop?filter=new",
     },
   ];
 
@@ -51,9 +63,10 @@ const Collections = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {collections.map((collection) => (
-            <div
+            <Link
               key={collection.id}
-              className="group relative overflow-hidden rounded-3xl h-96 cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-luxury"
+              to={collection.link}
+              className="group relative overflow-hidden rounded-3xl h-96 cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-luxury block"
             >
               {/* Background Image */}
               <img
@@ -84,7 +97,7 @@ const Collections = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

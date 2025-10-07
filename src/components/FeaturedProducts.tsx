@@ -1,73 +1,23 @@
 import ModernProductCard from "./ModernProductCard";
+import { useProducts } from "@/hooks/useStrapi";
+import { transformStrapiProduct } from "@/hooks/useStrapi";
+import { products as localProducts } from "@/data/products";
 
 const FeaturedProducts = () => {
-  const featuredProducts = [
-    {
-      id: "1",
-      name: "Midnight Elegance",
-      brand: "Noir Luxe",
-      price: 185,
-      originalPrice: 220,
-      image: "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=400&h=500&fit=crop",
-      rating: 4.8,
-      reviewCount: 124,
-      notes: ["Bergamot", "Rose", "Sandalwood"],
-      isBestseller: true,
-    },
-    {
-      id: "2",
-      name: "Golden Sunrise",
-      brand: "Bloom & Co",
-      price: 165,
-      image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=500&fit=crop",
-      rating: 4.9,
-      reviewCount: 89,
-      notes: ["Citrus", "Jasmine", "Amber"],
-      isNew: true,
-    },
-    {
-      id: "3",
-      name: "Ocean Breeze",
-      brand: "Azure Dreams",
-      price: 145,
-      image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&h=500&fit=crop",
-      rating: 4.7,
-      reviewCount: 156,
-      notes: ["Sea Salt", "Lily", "Cedar"],
-    },
-    {
-      id: "4",
-      name: "Royal Oud",
-      brand: "Essence Royale",
-      price: 295,
-      image: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=400&h=500&fit=crop",
-      rating: 5.0,
-      reviewCount: 67,
-      notes: ["Oud", "Rose", "Saffron"],
-      isBestseller: true,
-    },
-    {
-      id: "5",
-      name: "Vanilla Dreams",
-      brand: "Sweet Harmony",
-      price: 135,
-      image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=400&h=500&fit=crop",
-      rating: 4.6,
-      reviewCount: 203,
-      notes: ["Vanilla", "Tonka Bean", "Musk"],
-    },
-    {
-      id: "6",
-      name: "Forest Mystique",
-      brand: "Wild Essence",
-      price: 175,
-      image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=500&fit=crop",
-      rating: 4.8,
-      reviewCount: 91,
-      notes: ["Pine", "Vetiver", "Moss"],
-      isNew: true,
-    },
-  ];
+  const { products: strapiProducts, loading, error } = useProducts({ 
+    isFeatured: true,
+    pageSize: 6 
+  });
+  
+  // Transform Strapi products to match our existing interface
+  let featuredProducts = strapiProducts
+    .map(transformStrapiProduct)
+    .filter(Boolean); // Remove any null products
+
+  // Fallback to local data if no Strapi products or error
+  if (featuredProducts.length === 0 && !loading) {
+    featuredProducts = localProducts.slice(0, 6);
+  }
 
   return (
     <section className="py-20 bg-background">
@@ -82,17 +32,32 @@ const FeaturedProducts = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featuredProducts.map((product, index) => (
-            <div
-              key={product.id}
-              className="animate-slide-up"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <ModernProductCard product={product} />
-            </div>
-          ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, index) => (
+              <div key={index} className="animate-pulse">
+                <div className="bg-gray-200 rounded-2xl h-96"></div>
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="text-center py-16">
+            <p className="text-red-500 mb-4">Failed to load products: {error}</p>
+            <p className="text-muted-foreground">Please check your Strapi connection.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredProducts.map((product, index) => (
+              <div
+                key={product.id}
+                className="animate-slide-up"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <ModernProductCard product={product} />
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="text-center mt-16 animate-bounce-in" style={{ animationDelay: '0.8s' }}>
           <button className="btn-luxury shimmer">

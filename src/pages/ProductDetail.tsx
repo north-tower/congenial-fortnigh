@@ -19,6 +19,11 @@ import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ModernProductCard from "@/components/ModernProductCard";
+import { useProductById, useProducts } from "@/hooks/useStrapi";
+import { transformStrapiProduct } from "@/hooks/useStrapi";
+import { useCart } from "@/contexts/CartContext";
+import { useToast } from "@/hooks/use-toast";
+import SEO from "@/components/SEO";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -28,8 +33,13 @@ const ProductDetail = () => {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
 
-  // Mock product data - in real app, this would come from API
-  const product = {
+  // Fetch product from Strapi by ID
+  const { product: strapiProduct, loading, error } = useProductById(id || "");
+  const { addItem } = useCart();
+  const { toast } = useToast();
+
+  // Transform Strapi product or use fallback
+  const product = strapiProduct ? transformStrapiProduct(strapiProduct) : {
     id: id || "1",
     name: "Midnight Elegance",
     brand: "Noir Luxe",
@@ -37,6 +47,7 @@ const ProductDetail = () => {
     originalPrice: 220,
     rating: 4.8,
     reviewCount: 124,
+    image: "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=600&h=700&fit=crop",
     images: [
       "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=600&h=700&fit=crop",
       "https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&h=700&fit=crop",
@@ -64,40 +75,39 @@ const ProductDetail = () => {
     category: "For Her"
   };
 
-  const relatedProducts = [
-    {
-      id: "2",
-      name: "Golden Sunrise",
-      brand: "Bloom & Co",
-      price: 165,
-      image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=500&fit=crop",
-      rating: 4.9,
-      reviewCount: 89,
-      notes: ["Citrus", "Jasmine", "Amber"],
-      isNew: true,
-    },
-    {
-      id: "3",
-      name: "Ocean Breeze",
-      brand: "Azure Dreams",
-      price: 145,
-      image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&h=500&fit=crop",
-      rating: 4.7,
-      reviewCount: 156,
-      notes: ["Sea Salt", "Lily", "Cedar"],
-    },
-    {
-      id: "4",
-      name: "Royal Oud",
-      brand: "Essence Royale",
-      price: 295,
-      image: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=400&h=500&fit=crop",
-      rating: 5.0,
-      reviewCount: 67,
-      notes: ["Oud", "Rose", "Saffron"],
-      isBestseller: true,
-    }
-  ];
+  // Use Strapi gallery images or fallback to hardcoded images
+  const productData = product as any;
+  
+  console.log('=== PRODUCT DETAIL DEBUG ===');
+  console.log('Product data:', productData);
+  console.log('Product images array:', productData.images);
+  console.log('Product main image:', productData.image);
+  console.log('Images array length:', productData.images?.length);
+  
+  const productImages = productData.images && productData.images.length > 0 
+    ? productData.images 
+    : productData.image 
+      ? [productData.image] 
+      : [
+          "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=600&h=700&fit=crop",
+          "https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&h=700&fit=crop",
+          "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&h=700&fit=crop",
+          "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&h=700&fit=crop"
+        ];
+  
+  console.log('Final product images for display:', productImages);
+
+  // Fetch related products from Strapi
+  const { products: relatedStrapiProducts } = useProducts({
+    category: (product as any).category?.toLowerCase().replace(' ', '-'),
+    pageSize: 3
+  });
+
+  const relatedProducts = relatedStrapiProducts
+    .map(transformStrapiProduct)
+    .filter(Boolean)
+    .filter(p => p.id !== product.id)
+    .slice(0, 3);
 
   const reviews = [
     {
@@ -126,18 +136,33 @@ const ProductDetail = () => {
     }
   ];
 
-  const currentPrice = product.sizes.find(s => s.size === selectedSize)?.price || product.price;
+  const currentPrice = (product as any).sizes?.find((s: any) => s.size === selectedSize)?.price || product.price;
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   const nextImage = () => {
-    setSelectedImageIndex((prev) => (prev + 1) % product.images.length);
+    setSelectedImageIndex((prev) => (prev + 1) % productImages.length);
   };
 
   const prevImage = () => {
-    setSelectedImageIndex((prev) => (prev - 1 + product.images.length) % product.images.length);
+    setSelectedImageIndex((prev) => (prev - 1 + productImages.length) % productImages.length);
+  };
+
+  const handleAddToCart = () => {
+    addItem({
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      price: currentPrice,
+      image: product.image,
+      notes: product.notes?.top || [],
+    });
+    toast({
+      title: "Added to Cart",
+      description: `${product.name} has been added to your cart.`,
+    });
   };
 
   const tabs = [
@@ -147,8 +172,15 @@ const ProductDetail = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <>
+      <SEO 
+        title={`${product.name} by LUXE SCENTS BY MERCY - Premium Luxury Fragrance`}
+        description={`Discover ${product.name}, an exclusive luxury fragrance by Mercy. ${(product as any).description || 'A sophisticated blend that embodies elegance and sophistication.'} Shop now for premium artisanal perfumes.`}
+        keywords={`${product.name}, ${product.brand}, luxury perfume, premium fragrance, artisanal perfume, Mercy fragrances, ${product.notes?.top?.join(', ') || 'floral, woody, oriental'}`}
+        url={`https://luxescentsbymercy.com/product/${product.id}`}
+      />
+      <div className="min-h-screen bg-background">
+        <Header />
       
       <main className="pt-20">
         {/* Breadcrumbs */}
@@ -168,13 +200,36 @@ const ProductDetail = () => {
 
         {/* Product Section */}
         <div className="container mx-auto px-6 pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+          {loading ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+              <div className="animate-pulse">
+                <div className="bg-gray-200 rounded-3xl h-[600px] mb-6"></div>
+                <div className="grid grid-cols-4 gap-4">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="bg-gray-200 rounded-xl h-20"></div>
+                  ))}
+                </div>
+              </div>
+              <div className="animate-pulse space-y-6">
+                <div className="bg-gray-200 h-8 w-1/3 rounded"></div>
+                <div className="bg-gray-200 h-12 w-2/3 rounded"></div>
+                <div className="bg-gray-200 h-6 w-1/4 rounded"></div>
+                <div className="bg-gray-200 h-32 w-full rounded"></div>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="text-center py-16">
+              <p className="text-red-500 mb-4">Failed to load product: {error}</p>
+              <p className="text-muted-foreground">Please check your Strapi connection.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
             {/* Product Images */}
             <div className="animate-slide-in-left">
               {/* Main Image */}
               <div className="relative mb-6 overflow-hidden rounded-3xl glass-card">
                 <img
-                  src={product.images[selectedImageIndex]}
+                  src={productImages[selectedImageIndex]}
                   alt={product.name}
                   className="w-full h-[600px] object-cover"
                 />
@@ -195,7 +250,7 @@ const ProductDetail = () => {
 
                 {/* Image Indicators */}
                 <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                  {product.images.map((_, index) => (
+                  {productImages.map((_, index) => (
                     <button
                       key={index}
                       onClick={() => setSelectedImageIndex(index)}
@@ -211,7 +266,7 @@ const ProductDetail = () => {
 
               {/* Thumbnail Gallery */}
               <div className="grid grid-cols-4 gap-4">
-                {product.images.map((image, index) => (
+                {productImages.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
@@ -280,25 +335,27 @@ const ProductDetail = () => {
               </div>
 
               {/* Size Selection */}
-              <div className="mb-8">
-                <h3 className="text-lg font-modern font-medium text-accent mb-4">Size</h3>
-                <div className="grid grid-cols-3 gap-3">
-                  {product.sizes.map((sizeOption) => (
-                    <button
-                      key={sizeOption.size}
-                      onClick={() => setSelectedSize(sizeOption.size)}
-                      className={`glass-card p-4 rounded-xl text-center transition-all duration-300 ${
-                        selectedSize === sizeOption.size
-                          ? 'ring-2 ring-luxury-rose-gold bg-luxury-rose-gold/10'
-                          : 'hover:bg-luxury-rose-gold/5'
-                      }`}
-                    >
-                      <div className="font-medium text-accent">{sizeOption.size}</div>
-                      <div className="text-sm text-muted-foreground">${sizeOption.price}</div>
-                    </button>
-                  ))}
+              {(product as any).sizes && (product as any).sizes.length > 0 && (
+                <div className="mb-8">
+                  <h3 className="text-lg font-modern font-medium text-accent mb-4">Size</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {(product as any).sizes.map((sizeOption: any) => (
+                      <button
+                        key={sizeOption.size}
+                        onClick={() => setSelectedSize(sizeOption.size)}
+                        className={`glass-card p-4 rounded-xl text-center transition-all duration-300 ${
+                          selectedSize === sizeOption.size
+                            ? 'ring-2 ring-luxury-rose-gold bg-luxury-rose-gold/10'
+                            : 'hover:bg-luxury-rose-gold/5'
+                        }`}
+                      >
+                        <div className="font-medium text-accent">{sizeOption.size}</div>
+                        <div className="text-sm text-muted-foreground">${sizeOption.price}</div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Quantity & Actions */}
               <div className="flex items-center gap-6 mb-8">
@@ -324,7 +381,10 @@ const ProductDetail = () => {
 
               {/* Action Buttons */}
               <div className="flex gap-4 mb-8">
-                <Button className="btn-gold flex-1 py-4 text-base shimmer">
+                <Button 
+                  onClick={handleAddToCart}
+                  className="btn-gold flex-1 py-4 text-base shimmer"
+                >
                   <ShoppingBag className="h-5 w-5 mr-2" />
                   Add to Cart - ${currentPrice * quantity}
                 </Button>
@@ -376,6 +436,7 @@ const ProductDetail = () => {
               </div>
             </div>
           </div>
+          )}
 
           {/* Product Information Tabs */}
           <div className="mt-20 animate-slide-up">
@@ -400,13 +461,13 @@ const ProductDetail = () => {
               {activeTab === "description" && (
                 <div className="animate-fade-in">
                   <p className="text-lg leading-relaxed text-accent mb-6">
-                    {product.description}
+                    {(product as any).description || "A captivating fragrance that embodies sophistication and elegance."}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <h4 className="font-medium text-accent mb-3">Key Features</h4>
                       <ul className="space-y-2">
-                        {product.features.map((feature, index) => (
+                        {((product as any).features || []).map((feature: any, index: number) => (
                           <li key={index} className="flex items-center text-muted-foreground">
                             <Check className="h-4 w-4 text-luxury-rose-gold mr-2" />
                             {feature}
@@ -417,7 +478,7 @@ const ProductDetail = () => {
                     <div>
                       <h4 className="font-medium text-accent mb-3">Details</h4>
                       <div className="space-y-2 text-muted-foreground">
-                        <div>Category: {product.category}</div>
+                        <div>Category: {(product as any).category || "Fragrance"}</div>
                         <div>Concentration: Eau de Parfum</div>
                         <div>Made in: France</div>
                         <div>Year: 2024</div>
@@ -541,6 +602,7 @@ const ProductDetail = () => {
 
       <Footer />
     </div>
+    </>
   );
 };
 
